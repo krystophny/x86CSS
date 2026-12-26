@@ -1,0 +1,50 @@
+@property --where { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --stage { syntax: "<integer>"; inherits: true; initial-value: 1; }
+@property --place { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.cpu {
+  --where: --lineOf(var(--__1IP), round(down, var(--__1IP) / 16));
+  --stage: round(down, var(--where) / 1000);
+  --place: --placeOf(var(--__1SI), round(down, var(--__1SI) / 16));
+  box-sizing: border-box;
+  width: min(100%, 1000px);
+  padding: 0 12px;
+}
+page-title { display: block; max-width: 976px; margin: 0 auto; padding: 0 12px; box-sizing: border-box; }
+page-title p { margin: 8px 0 16px; }
+.stages { list-style: none; margin: 0; padding: 0; min-height: 3lh; line-height: 1.4; }
+.stages li { display: none; margin: 0; font-size: 1.1rem; }
+.stages li::before { content: "Step 1 of 4: "; color: gold; }
+.stages li:nth-child(2)::before { content: "Step 2 of 4: "; }
+.stages li:nth-child(3)::before { content: "Step 3 of 4: "; }
+.stages li:nth-child(4)::before { content: "Step 4 of 4: "; }
+.stages li:nth-child(1) { display: if(style(--stage: 1): block; else: none); }
+.stages li:nth-child(2) { display: if(style(--stage: 2): block; else: none); }
+.stages li:nth-child(3) { display: if(style(--stage: 3): block; else: none); }
+.stages li:nth-child(4) { display: if(style(--stage: 4): block; else: none); }
+.screen::after { box-sizing: border-box; width: 100%; height: auto; height: 56px; margin-top: 8px; padding: 4px 12px; border-width: 8px; font-size: 1.5rem; }
+.parts { display: grid; gap: 16px; grid-template: "code tape" auto "code memory" auto / minmax(0, 1fr) auto; margin-top: 16px; }
+.parts h2 { font-size: 1rem; margin: 0 0 4px; }
+.code { grid-area: code; }
+.code h2::before { content: if(style(--stage: 2): "A1 is running"; style(--stage: 3): "The program is running"; style(--stage: 4): "The seed has finished"; else: "The seed is running"); }
+.tape { grid-area: tape; }
+.memory { grid-area: memory; }
+.window { position: relative; overflow: hidden; background: #000; border: 1px solid #555; font: 14px/20px "Lekton", monospace; }
+.window pre { margin: 0; padding: 0 8px; font: inherit; white-space: pre; position: relative; }
+.window::before { content: ""; position: absolute; background: #653a95; }
+.code .window { height: 520px; }
+.code .window::before { left: 0; right: 0; height: 20px; top: calc(min(mod(var(--where), 1000), 12) * 20px); }
+.code pre { top: calc(min(0, 12 - mod(var(--where), 1000)) * 20px); }
+.code pre:nth-child(1) { display: if(style(--stage: 1): block; style(--stage: 4): block; else: none); }
+.code pre:nth-child(2) { display: if(style(--stage: 2): block; else: none); }
+.code pre:nth-child(3) { display: if(style(--stage: 3): block; else: none); }
+.tape .window::before { height: 20px; width: 1ch; background: #b8860b; left: calc(8px + mod(var(--place), 100) * 1ch); top: calc(round(down, var(--place) / 100) * 20px); }
+.cells { width: 320px; height: CELLSHEIGHT; position: relative; overflow: hidden; background: #000; border: 1px solid #555; }
+.cells i { position: absolute; left: -10px; top: 0; width: 10px; height: 10px; box-shadow: CELLS; }
+info-box { display: block; max-width: 976px; margin: 24px auto; padding: 0 12px; box-sizing: border-box; }
+@media (width < 760px) {
+  .parts { grid-template: "code" "tape" "memory" / minmax(0, 1fr); }
+  .code .window { height: 300px; font-size: 12px; }
+  .code .window::before { top: calc(min(mod(var(--where), 1000), 6) * 20px); }
+  .code pre { top: calc(min(0, 6 - mod(var(--where), 1000)) * 20px); }
+  .stages { min-height: 4.5lh; }
+}

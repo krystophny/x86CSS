@@ -1,0 +1,16 @@
+! Writes FORTOS. A1 finds the places of show and next.
+e8>show          ! call show       the address behind it is that of the text
+464f52544f5300   ! "FORTOS", 0
+:show
+5e               ! pop si          address of the text
+bb0020           ! mov bx, 0x2000  procedure that writes a character
+:next
+8a04             ! mov al, [si]    next character
+46               ! inc si
+84c0             ! test al, al     zero: end of the text?
+7501             ! jnz + 1
+c3               ! ret             back to the seed
+50               ! push ax
+ffd3             ! call bx         write it
+58               ! pop ax
+e9>next          ! jmp next

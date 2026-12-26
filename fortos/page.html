@@ -1,0 +1,26 @@
+<page-title>
+  <h1>A bootstrap in CSS</h1>
+  <p>An assembler of A1BYTES bytes is built from hexadecimal digits and then builds the next program. The computer is <a href="https://lyra.horse/x86css/">x86CSS</a> by <a href="https://lyra.horse/">Lyra Rebane</a>: an 8086 processor made of style sheets.</p>
+</page-title>
+<div class="clock">
+  <div class="cpu">
+    <ol class="stages">
+      <li>The <b>seed</b> translates the first part of the tape from digits to bytes. The result is the assembler <b>A1</b>.</li>
+      <li><b>A1</b> reads the second part twice: first it notes where the names are, then it writes the bytes and the distances to the names.</li>
+      <li>The new <b>program</b> runs and writes a word on the screen.</li>
+      <li>Finished. Only the seed was there at the beginning.</li>
+    </ol>
+    <div class="screen"></div>
+    <div class="parts">
+      <section class="code"><h2></h2><div class="window">SOURCES</div></section>
+      <section class="tape"><h2>Tape</h2><div class="window"><pre>TAPE</pre></div></section>
+      <section class="memory"><h2>Memory: A1, program, names</h2><div class="cells"><i></i></div></section>
+    </div>
+  </div>
+</div>
+<info-box>
+<p>The page needs about STEPS instructions, one after the other, a few minutes in all. Reload it to start again.</p>
+<p>The seed has SEED bytes, A1 has A1BYTES. These are the first two steps of <a href="https://os.sloppy.at/">FortOS</a>, where the same idea goes on: A2, two Fortran compilers and the kernel of an operating system. All of that runs at <a href="https://os.sloppy.at/">os.sloppy.at</a>, in WebAssembly, because the CSS computer would need years.</p>
+<p>You can also <a href="x86css.html">type a program yourself</a> for the seed with the keyboard on the screen.</p>
+<p>No JavaScript is required. The script on this page is the clock of x86CSS. Without it the page makes about one step per second and needs over an hour. The source is <a href="https://github.com/krystophny/x86CSS/tree/fortos-seed/fortos">here</a>, under the GPL, version 3, like x86CSS.</p>
+</info-box>

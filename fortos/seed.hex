@@ -1,0 +1,37 @@
+! The seed for the 8086 of x86CSS. It translates the first part of the tape from hexadecimal digits to bytes and starts it.
+! The tape is read-only memory from 400 on. Its parts end with a zero.
+! si = next character, di = address of the next byte, cl = 4
+
+! start:
+bc 68 01       ! 10  mov sp, 0x168             empty stack
+be 00 04       ! 13  mov si, 0x400             start of the tape
+bf 60 00       ! 16  mov di, 0x60              A1 goes here
+b1 04          ! 19  mov cl, 4
+! next:
+8a 04          ! 1b  mov al, [si]              next character
+46             ! 1d  inc si
+2c 30          ! 1e  sub al, 0x30              digit?
+78 1c          ! 20  js blank                  end of the line or of the tape
+3c 09          ! 22  cmp al, 9                 0 to 9?
+7e 02          ! 24  jle first
+2c 27          ! 26  sub al, 0x27              a to f
+! first:
+d3 e0          ! 28  shl ax, cl                times 16
+89 c2          ! 2a  mov dx, ax                keep it
+8a 04          ! 2c  mov al, [si]              second digit
+46             ! 2e  inc si
+2c 30          ! 2f  sub al, 0x30
+3c 09          ! 31  cmp al, 9
+7e 02          ! 33  jle second
+2c 27          ! 35  sub al, 0x27
+! second:
+09 d0          ! 37  or ax, dx                 the byte
+88 05          ! 39  mov [di], al              store it
+47             ! 3b  inc di
+eb dd          ! 3c  jmp next
+! blank:
+3c d0          ! 3e  cmp al, 0xd0              zero: end of A1
+75 d9          ! 40  jnz next
+e8 1b 00       ! 42  call 0x60                 start A1
+! halt:
+eb fe          ! 45  jmp halt                  finished

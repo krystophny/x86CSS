@@ -1,0 +1,98 @@
+! A1 for the 8086 of x86CSS: hexadecimal bytes with labels.
+!
+!   8a04    bytes, two digits each, lower case
+!   :name   the name stands for this position
+!   >name   distance from behind these 2 bytes to the name, 2 bytes, as in jumps and calls
+!   ! text  comment to the end of the line
+!
+! It writes to memory from 100 on and starts the result. Two passes: the first notes the names, the second knows all of them.
+! A name that does not exist is not reported.
+!
+! si = next character, di = position in the output, cl = 4, bx = entry of a name
+! names from 130 on: address of the text, position, 4 bytes each, ends with 0
+
+! start:
+56             ! 60  push si                   start of the text
+e8 07 00       ! 61  call pass                 first pass: notes the names
+5e             ! 64  pop si                    the text again
+e8 03 00       ! 65  call pass                 second pass: writes the distances
+e9 95 00       ! 68  jmp 0x100                 start the program
+! pass:
+bf 00 01       ! 6b  mov di, 0x100             start of the output
+! next:
+8a 04          ! 6e  mov al, [si]              next character
+46             ! 70  inc si
+84 c0          ! 71  test al, al               zero: end of the text?
+74 2c          ! 73  jz return
+3c 20          ! 75  cmp al, 0x20              space or end of the line?
+7e f5          ! 77  jle next
+3c 21          ! 79  cmp al, 0x21              exclamation mark?
+74 25          ! 7b  jz comment
+3c 3a          ! 7d  cmp al, 0x3a              colon?
+74 2a          ! 7f  jz define
+3c 3e          ! 81  cmp al, 0x3e              greater than?
+74 30          ! 83  jz distance
+e8 11 00       ! 85  call digit                first digit
+d3 e0          ! 88  shl ax, cl
+89 c2          ! 8a  mov dx, ax
+8a 04          ! 8c  mov al, [si]              second digit
+46             ! 8e  inc si
+e8 07 00       ! 8f  call digit
+09 d0          ! 92  or ax, dx                 the byte
+88 05          ! 94  mov [di], al              store it
+47             ! 96  inc di
+eb d5          ! 97  jmp next
+! digit:
+2c 30          ! 99  sub al, 0x30              character to value
+3c 09          ! 9b  cmp al, 9
+7e 02          ! 9d  jle return
+2c 27          ! 9f  sub al, 0x27
+! return:
+c3             ! a1  ret
+! comment:
+8a 04          ! a2  mov al, [si]              to the end of the line
+46             ! a4  inc si
+3c 0a          ! a5  cmp al, 0x0a
+75 f9          ! a7  jnz comment
+eb c3          ! a9  jmp next
+! define:
+e8 16 00       ! ab  call find                 note name and position
+89 17          ! ae  mov [bx], dx
+89 7f 02       ! b0  mov [bx+2], di
+eb b9          ! b3  jmp next
+! distance:
+e8 0c 00       ! b5  call find
+47             ! b8  inc di                    behind the distance
+47             ! b9  inc di
+8b 57 02       ! ba  mov dx, [bx+2]            position of the name
+29 fa          ! bd  sub dx, di                minus the position here
+89 55 fe       ! bf  mov [di-2], dx            store it
+eb aa          ! c2  jmp next
+! find:
+89 f2          ! c4  mov dx, si                start of the name
+bb 2c 01       ! c6  mov bx, 0x12c             before the first entry
+! entry:
+83 c3 04       ! c9  add bx, 4                 next entry
+89 d6          ! cc  mov si, dx
+8b 2f          ! ce  mov bp, [bx]              text of the entry
+85 ed          ! d0  test bp, bp               free?
+74 16          ! d2  jz skip
+! character:
+8a 04          ! d4  mov al, [si]              same character?
+46             ! d6  inc si
+3c 20          ! d7  cmp al, 0x20              end of the name?
+7e 08          ! d9  jle end
+3a 46 00       ! db  cmp al, [bp]
+75 e9          ! de  jnz entry
+45             ! e0  inc bp
+eb f1          ! e1  jmp character
+! end:
+80 7e 00 20    ! e3  cmp byte ptr [bp], 0x20 end of the entry, too?
+7f e0          ! e7  jg entry
+c3             ! e9  ret                       found
+! skip:
+8a 04          ! ea  mov al, [si]              behind the name
+46             ! ec  inc si
+3c 20          ! ed  cmp al, 0x20
+7f f9          ! ef  jg skip
+c3             ! f1  ret
