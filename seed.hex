@@ -1,0 +1,63 @@
+! Seed for the 8086 of x86CSS: reads pairs of hexadecimal digits from the keyboard on the screen, stores
+! the bytes from address 80 on and shows what is typed. Any key after F runs them. A program that
+! returns comes back to the start.
+! Loaded at 10. The computer has 256 bytes of memory, its operations are procedures at fixed addresses:
+!   2000 writes the character on the stack, 2006 returns the key held down or 0 in ax
+! mov al with a constant gave 0 with this small memory, so ax is loaded instead.
+! The word at 2100 chooses the keyboard, 2 has digits and letters.
+!
+! di = address of the next byte, si = first digit times 16
+
+! start:
+bc f8 00                 ! 10  mov sp, 0xf8            empty stack
+c7 06 00 21 02 00        ! 13  mov word [0x2100], 2    show the keyboard
+bf 80 00                 ! 19  mov di, 0x80            the program goes here
+b8 0a 00                 ! 1c  mov ax, 0x0a            new line
+50                       ! 1f  push ax                 .
+e8 dd 1f                 ! 20  call 0x2000             .
+
+! next:
+e8 1c 00                 ! 23  call digit              first digit
+01 c0                    ! 26  add ax, ax              times 16
+01 c0                    ! 28  add ax, ax              .
+01 c0                    ! 2a  add ax, ax              .
+01 c0                    ! 2c  add ax, ax              .
+89 c6                    ! 2e  mov si, ax              keep it
+e8 0f 00                 ! 30  call digit              second digit
+09 f0                    ! 33  or ax, si               the byte
+88 05                    ! 35  mov [di], al            store it
+47                       ! 37  inc di                  .
+b8 20 00                 ! 38  mov ax, 0x20            space
+50                       ! 3b  push ax                 .
+e8 c1 1f                 ! 3c  call 0x2000             .
+58                       ! 3f  pop ax                  .
+eb e1                    ! 40  jmp next                .
+
+! digit: key -> ax = value
+e8 c1 1f                 ! 42  call 0x2006             wait for a key
+85 c0                    ! 45  test ax, ax             .
+74 f9                    ! 47  je digit                .
+50                       ! 49  push ax                 show it
+e8 b3 1f                 ! 4a  call 0x2000             .
+
+! release:
+e8 b6 1f                 ! 4d  call 0x2006             wait until it is released
+85 c0                    ! 50  test ax, ax             .
+75 f9                    ! 52  jne release             .
+58                       ! 54  pop ax                  .
+83 e8 30                 ! 55  sub ax, 0x30            0 to 9?
+83 f8 09                 ! 58  cmp ax, 9               .
+7e 08                    ! 5b  jle digit_done          .
+83 e8 07                 ! 5d  sub ax, 7               A to F?
+83 f8 0f                 ! 60  cmp ax, 15              .
+7f 01                    ! 63  jg run                  .
+
+! digit_done:
+c3                       ! 65  ret                     .
+
+! run:
+b8 0a 00                 ! 66  mov ax, 0x0a            new line
+50                       ! 69  push ax                 .
+e8 93 1f                 ! 6a  call 0x2000             .
+e8 10 00                 ! 6d  call 0x80               the program
+eb 9e                    ! 70  jmp start               .

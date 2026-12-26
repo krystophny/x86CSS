@@ -1,6 +1,6 @@
 CPU_CYCLE_MS = 1024
-PROG_OFFSET = 0x100
-MEM_SIZE = 0x600
+PROG_OFFSET = 0x10
+MEM_SIZE = 0x100
 
 # unused
 SCREEN_RAM_POS = 0x300
@@ -326,7 +326,7 @@ style(--at:-34):var(--BL);"""
 
     box_shadow_scrn = "";
     for x in range(128):
-      for y in range(4*3):
+      for y in range(MEM_SIZE // 128):
         mem_off = (x + y*128)
         #box_shadow_scrn += f"{x*2}px {y*2}px rgb(var(--__1m{mem_off}), var(--__1m{mem_off+1}), var(--__1m{mem_off+2})),"
         box_shadow_scrn += f"{x*8}px {y*8+8}px rgb(var(--m{mem_off}), var(--m{mem_off}), var(--m{mem_off})),"
