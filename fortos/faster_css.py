@@ -3,7 +3,9 @@
 1. The arguments of a CSS function are evaluated inside it. If they call the same function, the value is lost. So lowerBytes, rightShift and
    leftShift by a constant are written out where they are used. shl, mov al and others need this.
 2. 0 counted as negative in the flags.
-3. A table with one condition per memory cell or instruction is searched from the start for every access. Here the block of 16 is found first."""
+3. A register keeps 16 bits: ffff + 1 is 0.
+4. A table with one condition per memory cell or instruction is searched from the start for every access. Here the block of 16 is found first.
+5. Memory that nobody writes needs no variables."""
 import re
 
 
@@ -75,8 +77,18 @@ def replace_table(css, before, key, name, extra="", more=()):
     return css.replace(mark, table(cases, name, other, extra) + mark, 1)
 
 
-def faster(css, read_only):
-    """read_only: pairs of address and byte"""
+def faster(css, read_only, unused=()):
+    """read_only: pairs of address and value. unused: more addresses without memory"""
+    without = "|".join(str(address) for address in {address for address, _ in read_only} | set(unused))
+    css = re.sub(rf"@property --m({without}) \{{[^}}]*\}}\n?", "", css)
+    css = re.sub(rf"(?m)^--(__[012])?m({without}):.*\n?", "", css)
+    css = re.sub(rf"style\(--at:({without})\):var\(--__1m\1\);?", "", css)
+    for register, place in (("SP", 5), ("BP", 6), ("SI", 7), ("DI", 8)):
+        css, count = re.subn(rf"(\n--{register}: calc\(if\(style\(--addrDestA:-{place}\):)var\(--addrValA\)", r"\1mod(var(--addrValA), 65536)", css)
+        assert count == 1
+    for place in range(1, 5):
+        css, count = re.subn(rf"(style\(--addrDestA:-{place}\):)var\(--addrValA\)(;style\(--addrDestB:-{place}\))", r"\1mod(var(--addrValA), 65536)\2", css)
+        assert count == 1
     css = write_out(css, "lowerBytes", "mod({}, {})")
     css = write_out(css, "rightShift", "round(down, ({}) / {})")
     css = write_out(css, "leftShift", "calc(({}) * {})")

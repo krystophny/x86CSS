@@ -1,0 +1,58 @@
+! Snake. The board is memory from 0 on: 16 bytes for each row, 12 rows and 12 columns of them are free. Everything around is a wall.
+! A square holds 0 if it is free, 2 for food, 3 for a wall. A part of the snake holds the way to the part in front of it:
+! 01 right, ff left, 10 down, f0 up. So the tail finds its way, and a move changes only a few bytes.
+! 200 = way chosen last, 201 = the opposite way, 202 = way pressed now or 0
+! bx = head, si = tail, di = food, dl = way, cx = eaten
+:start
+bb6600           ! mov bx, 0x66      the snake is one square
+89de             ! mov si, bx
+b90000           ! mov cx, 0
+c60701           ! mov byte [bx], 1
+:wait
+a00202           ! mov al, [0x202]   a way pressed?
+84c0             ! test al, al
+74f9             ! jz wait
+e9>food          ! jmp food
+:next
+3a160102         ! cmp dl, [0x201]   never turn back
+7404             ! jz + 4
+8a160002         ! mov dl, [0x200]
+8817             ! mov [bx], dl      way to the new head
+00d3             ! add bl, dl
+8a07             ! mov al, [bx]      what is there?
+84c0             ! test al, al
+740d             ! jz + 13           free
+3c02             ! cmp al, 2
+7403             ! jz + 3            food
+e9>end           ! jmp end
+8817             ! mov [bx], dl      the snake grows
+41               ! inc cx
+e9>food          ! jmp food
+8817             ! mov [bx], dl      new head
+8a04             ! mov al, [si]      way of the tail
+c60400           ! mov byte [si], 0
+98               ! cbw
+01c6             ! add si, ax
+e9>next          ! jmp next
+:food
+01df             ! add di, bx        a new place
+83c735           ! add di, 0x35
+81e7ff00         ! and di, 0xff
+8a05             ! mov al, [di]      free?
+84c0             ! test al, al
+75f3             ! jnz - 13          try the next one
+c60502           ! mov byte [di], 2
+e9>next          ! jmp next
+:end
+c60500           ! mov byte [di], 0  no food
+:walk
+8a04             ! mov al, [si]      remove the snake from the tail on
+3c03             ! cmp al, 3         a wall: end of the snake
+740d             ! jz + 13
+84c0             ! test al, al       free: end of the snake
+7409             ! jz + 9
+c60400           ! mov byte [si], 0
+98               ! cbw
+01c6             ! add si, ax
+e9>walk          ! jmp walk
+e9>start         ! jmp start

@@ -1,0 +1,17 @@
+<page-title>
+  <h1>Snake in CSS</h1>
+  <p>A game of BYTES bytes of machine code, on an 8086 processor made of style sheets: <a href="https://lyra.horse/x86css/">x86CSS</a> by <a href="https://lyra.horse/">Lyra Rebane</a>.</p>
+</page-title>
+<div class="clock">
+  <div class="cpu">
+    <section class="game"><p class="score"><b>Eaten: </b><span></span></p><div class="board"><i></i><b></b></div></section>
+    <section class="keys"><button class="up" aria-label="up">&#9650;</button><button class="left" aria-label="left">&#9664;</button><button class="down" aria-label="down">&#9660;</button><button class="right" aria-label="right">&#9654;</button></section>
+    <section class="code"><h2>The program while it runs</h2><div class="window"><pre>SOURCE</pre></div></section>
+  </div>
+</div>
+<info-box>
+<p>Steer with the buttons or the arrow keys. The snake may not hit the wall or itself.</p>
+<p>The board is the memory of the computer. Every square is one byte, and each part of the snake holds the way to the next one. So a move takes only about 14 instructions.</p>
+<p>The program is written in A1, the first assembler of <a href="https://os.sloppy.at/">FortOS</a>: hexadecimal bytes with names. <a href="bootstrap.html">Watch how A1 itself is built</a> on the same computer.</p>
+<p>The arrow keys and the clock use a small script. With the buttons the game also runs without JavaScript, but at one instruction per second. The source is <a href="https://github.com/krystophny/x86CSS/tree/fortos-seed/fortos">here</a>, under the GPL, version 3, like x86CSS.</p>
+</info-box>

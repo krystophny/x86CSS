@@ -1,0 +1,46 @@
+@property --where { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --press { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --alive { syntax: "<integer>"; inherits: true; initial-value: 1; }
+@function --tint(--v <integer>) returns <color> { result: if(style(--v: 0): #161b26; style(--v: 2): #ff5a4f; else: #58c96b); }
+.cpu {
+  --size: min(24px, (100vw - 32px) / 14);
+  --where: --lineOf(var(--__1IP), round(down, var(--__1IP) / 16));
+  /* chosen last, the opposite, pressed now: the page writes these three, the program reads them */
+  --m512: if(style(--press: 0): var(--__1m512); else: var(--press));
+  --m513: if(style(--press: 0): var(--__1m513); else: calc(256 - var(--press)));
+  &:has(.right:active) { --press: 1; }
+  &:has(.left:active) { --press: 255; }
+  &:has(.down:active) { --press: 16; }
+  &:has(.up:active) { --press: 240; }
+  display: grid;
+  gap: 16px 24px;
+  grid-template: "game code" auto "keys code" 1fr / auto minmax(0, 1fr);
+  box-sizing: border-box;
+  width: min(100%, 1000px);
+  padding: 0 12px;
+}
+page-title, info-box { display: block; max-width: 976px; margin: 0 auto; padding: 0 12px; box-sizing: border-box; }
+page-title p { margin: 8px 0 16px; }
+info-box { margin: 24px auto; }
+.game { grid-area: game; justify-self: center; }
+.score { margin: 0 0 8px; font-size: 1.1rem; display: flex; justify-content: space-between; }
+.score b::after { counter-reset: eaten var(--__1CX); content: counter(eaten); }
+.score span { color: gold; }
+.score span::after { content: if(style(--waiting: 1): "Press a direction"; else: ""); }
+.cpu { --waiting: --int(max(0, 1 - max(abs(var(--__1IP) - WAITMIDDLE) - WAITHALF, 0))); }
+.board { position: relative; overflow: hidden; width: calc(12 * var(--size)); height: calc(12 * var(--size)); border: var(--size) solid #3a4150; background: #161b26; }
+.board i { position: absolute; left: calc(-1 * var(--size)); top: 0; width: calc(var(--size) - 2px); height: calc(var(--size) - 2px); margin: 1px; box-shadow: SQUARES; }
+.board b { position: absolute; box-sizing: border-box; width: var(--size); height: var(--size); border-radius: 30%; background: #b6f2a0; border: 3px solid #58c96b; left: calc((mod(var(--__1BX), 16) - 1) * var(--size)); top: calc((round(down, var(--__1BX) / 16) - 1) * var(--size)); }
+.keys { grid-area: keys; display: grid; justify-content: center; align-content: start; gap: 8px; grid-template: ". up ." 64px "left down right" 64px / 80px 80px 80px; }
+.keys button { font-size: 1.6rem; line-height: 1; border: 0; border-radius: 10px; background: #3a4150; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.keys button:active { background: #58c96b; }
+.up { grid-area: up; } .down { grid-area: down; } .left { grid-area: left; } .right { grid-area: right; }
+.code { grid-area: code; }
+.code h2 { font-size: 1rem; margin: 0 0 8px; line-height: 1.375rem; }
+.window { position: relative; overflow: hidden; background: #000; border: 1px solid #555; font: 14px/20px "Lekton", monospace; height: 540px; }
+.window pre { margin: 0; padding: 0 8px; font: inherit; white-space: pre; position: relative; top: calc(min(0, 13 - var(--where)) * 20px); }
+.window::before { content: ""; position: absolute; background: #653a95; left: 0; right: 0; height: 20px; top: calc(min(var(--where), 13) * 20px); }
+@media (width < 760px) {
+  .cpu { grid-template: "game" "keys" "code" / minmax(0, 1fr); }
+  .window { height: 300px; font-size: 12px; }
+}
