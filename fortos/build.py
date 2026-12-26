@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds ../bootstrap.html: the seed of FortOS translates A1, and A1 translates a program, on x86CSS"""
+"""Builds ../bootstrap.html: the seed of FortOS translates A1, and A1 translates a program, on x86CSS.
+Also ../x86css.html, the seed with the keyboard, with the same corrections"""
 import html
 import os
 import re
@@ -95,3 +96,10 @@ page = re.sub(r"(?s)\.cpu::after \{\s*white-space: pre;.*?\}", "", page, count=1
 page = re.sub(r"<title>.*?</title>", "<title>A bootstrap in CSS</title>", page)
 with open(os.path.join(HERE, "..", "bootstrap.html"), "w") as file:
     file.write(page)
+
+subprocess.run([sys.executable, "-I", "build_css.py"], cwd=os.path.join(HERE, ".."), check=True)
+path = os.path.join(HERE, "..", "x86css.html")
+with open(path) as file:
+    page = file.read()
+with open(path, "w") as file:
+    file.write(faster(page, []))
